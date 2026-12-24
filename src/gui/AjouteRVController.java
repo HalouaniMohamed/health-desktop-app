@@ -143,13 +143,13 @@ public class AjouteRVController implements Initializable {
             rendez_vous rv = new rendez_vous(nom, prenom, cause, descriprion, date_rv, id_cabinet);
             rv.setIdMedecin(id_medecin);
             rendezvous.ajouter(rv);
-            final String ACCOUNT_SID = "REMOVEDXXXXXXXXXXXXXXXXXXXXXXXXXXX";
-            final String AUTH_TOKEN = "REMOVEDXXXXXXXXXXXXXXXXXXXXXXXXX";
+            final String ACCOUNT_SID = tools.Secrets.get("TWILIO_ACCOUNT_SID");
+            final String AUTH_TOKEN = tools.Secrets.get("TWILIO_AUTH_TOKEN");
             Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
 
 //        Envoyer le SMS
-            String toPhoneNumber = "+21624660566"; // Numéro de téléphone de destination
-            String fromPhoneNumber = "+16813233462"; // Numéro de téléphone Twilio
+            String toPhoneNumber = tools.Secrets.get("SMS_TO"); // Numéro de téléphone de destination
+            String fromPhoneNumber = tools.Secrets.get("SMS_FROM"); // Numéro de téléphone Twilio
             String messageBody = "votre rendez-vous est pris avec succées <3 "; // Contenu du message
             Message message = Message.creator(new PhoneNumber(toPhoneNumber), new PhoneNumber(fromPhoneNumber), messageBody).create();
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);

@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class PasswordEncryption {
 
  private static final String ENCRYPTION_ALGORITHM = "AES";
-    private static final String SECRET_KEY = "REMOVEDXXXXXXXXXXXXXXXXX";
+    private static final String SECRET_KEY = tools.Secrets.get("PASSWORD_AES_KEY");
 
     public static String encrypt(String plaintext) throws Exception {
     SecretKeySpec keySpec = new SecretKeySpec(SECRET_KEY.getBytes(), ENCRYPTION_ALGORITHM);

@@ -183,7 +183,7 @@ public class UserCartController implements Initializable {
 
     @FXML
     private void makeOrder(ActionEvent event) {
-        Stripe.apiKey = "REMOVEDXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+        Stripe.apiKey = tools.Secrets.get("STRIPE_SECRET_KEY");
         if (!checkCartQuantities(items)) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Payment Error");

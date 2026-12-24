@@ -45,7 +45,7 @@ public class AdminStatisticsController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        Stripe.apiKey = "REMOVEDXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+        Stripe.apiKey = tools.Secrets.get("STRIPE_SECRET_KEY");
         Task<List<Charge>> task = new Task<List<Charge>>() {
             @Override
             protected List<Charge> call() throws Exception {

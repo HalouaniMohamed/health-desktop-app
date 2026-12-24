@@ -22,8 +22,8 @@ import javax.mail.internet.MimeMessage;
  */
 public class EmailsenderMood {
 
-    private static final String USERNAME = "souha.sghaier@esprit.tn";
-    private static final String PASSWORD = "REMOVEDXXX";
+    private static final String USERNAME = tools.Secrets.get("MAIL_USER");
+    private static final String PASSWORD = tools.Secrets.get("MAIL_PASSWORD");
 
     public static void sendEmail_add(String toEmail, String message) {
 

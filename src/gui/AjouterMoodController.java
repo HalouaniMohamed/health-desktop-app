@@ -102,7 +102,7 @@ public class AjouterMoodController implements Initializable {
                 //+ "We are pleased to inform you that your reservation has been successfully processed, and we have reserved the required number of seats for you. Your confirmation number is [Enter confirmation number].\n"
                 + "\n";
 
-        EmailsenderMood.sendEmail_add("souha.sghaier@esprit.tn", message);
+        EmailsenderMood.sendEmail_add(tools.Secrets.get("MAIL_NOTIFY"), message);
 
         Notifications notificationBuilder = Notifications.create()
                 .title("mood ajouté")

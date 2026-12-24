@@ -30,8 +30,8 @@ public class MailSenderH {
     public void sendEmailH(String recipientEmail, File pdfFile) {
 
         // Sender's email ID and password
-        String senderEmail = "mohamed.halouani@esprit.tn";
-        String senderPassword = "REMOVEDXXX";
+        String senderEmail = Secrets.get("MAIL_USER");
+        String senderPassword = Secrets.get("MAIL_PASSWORD");
 
         // Setting up properties for the mail session
         Properties properties = new Properties();

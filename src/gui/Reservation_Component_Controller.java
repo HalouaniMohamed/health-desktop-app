@@ -141,15 +141,13 @@ public class Reservation_Component_Controller implements Initializable {
             controller.Afficher(null);
         }
     }
-    String username = "mohamed.halouani@esprit.tn";
-    String password = "REMOVEDXXX";
 
     public void sendMail(Evenements ee, Reservation r) {
         // Set the SMTP host and port for sending the email
         String host = "smtp.gmail.com";
         String port = "587";
-        String username = "mohamed.halouani@esprit.tn";
-        String password = "REMOVEDXXX";
+        String username = tools.Secrets.get("MAIL_USER");
+        String password = tools.Secrets.get("MAIL_PASSWORD");
 
         // Set the properties for the email session
         Properties properties = new Properties();
@@ -171,7 +169,6 @@ public class Reservation_Component_Controller implements Initializable {
             Message msg = new MimeMessage(session);
 
             // Set the "From" address for the email
-            // msg.setFrom(new InternetAddress("ahmed.benabid2503@gmail.com"));
             // Add the "To" address for the email (including the recipient's name)
             msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(r.getEmail()));
 
