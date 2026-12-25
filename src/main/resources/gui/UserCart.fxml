@@ -31,14 +31,14 @@
                             <TableColumn fx:id="itemImage" prefWidth="154.39996337890625" text="Image" />
                               <TableColumn fx:id="itemPrice" prefWidth="149.33331298828125" text="Prix Unitaire" />
                               <TableColumn fx:id="itemQuantity" prefWidth="183.4666748046875" text="Quantité" />
-                              <TableColumn fx:id="itemTotalPrice" prefWidth="152.53338623046875" text="Prix totale" />
+                              <TableColumn fx:id="itemTotalPrice" prefWidth="152.53338623046875" text="Prix total" />
                               <TableColumn fx:id="itemDelete" prefWidth="190.4000244140625" text="Supprimer" />
                           </columns>
                         </TableView>
                         <Button fx:id="btn" layoutX="596.0" layoutY="643.0" mnemonicParsing="false" onAction="#makeOrder" prefHeight="42.0" prefWidth="206.0" text="Passer la commande" />
                         <HBox layoutX="1046.0" layoutY="599.0" prefHeight="44.0" prefWidth="200.0">
                            <children>
-                              <Label prefHeight="27.0" prefWidth="97.0" text="Prix totale:">
+                              <Label prefHeight="27.0" minWidth="-Infinity" text="Prix total :">
                                  <font>
                                     <Font name="System Bold" size="18.0" />
                                  </font>

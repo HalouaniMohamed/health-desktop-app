@@ -1,50 +1,42 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gui;
 
-import com.stripe.exception.StripeException;
-import com.stripe.model.Charge;
-import com.stripe.model.Token;
 import entities.ShoppingCartItem;
 import entities.User;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.HashMap;
+import java.time.YearMonth;
 import java.util.List;
-import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import services.OrderService;
-import services.ShoppingCartItemService;
-import tools.MailSenderH;
-import tools.PdfGeneratorH;
+import services.CheckoutService;
+import services.PaymentGateway;
+import tools.Dialogs;
+import tools.Mailer;
+import tools.PdfReport;
 import tools.SessionManager;
+import tools.Validation;
 
 /**
- * FXML Controller class
- *
  * @author ALPHA
  */
 public class CreditCardController implements Initializable {
+
+    private static final Logger LOG = Logger.getLogger(CreditCardController.class.getName());
+
+    private List<ShoppingCartItem> items;
+    private Runnable afterOrder;
 
     @FXML
     private TextField tfEmail;
@@ -53,214 +45,106 @@ public class CreditCardController implements Initializable {
     @FXML
     private TextField tftCVC;
     @FXML
-    private Label totalPriceLabel;
-    private Double totalPrice;
-    @FXML
     private TextField tfMonth;
     @FXML
     private TextField tfYear;
-    List<ShoppingCartItem> items = new ArrayList<>();
-    private User currentUser;
-
     @FXML
-//    private Button done;
+    private Label totalPriceLabel;
+    @FXML
+    private Label demoLabel;
+    @FXML
+    private Button done;
 
-    /**
-     * Initializes the controller class.
-     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-        currentUser = SessionManager.getCurrentUser();
+        tfEmail.setText(SessionManager.getCurrentUser().getEmail());
+        demoLabel.setVisible(CheckoutService.isDemo());
+    }
+
+    void setCart(List<ShoppingCartItem> items, Runnable afterOrder) {
+        this.items = items;
+        this.afterOrder = afterOrder;
+        totalPriceLabel.setText(ShoppingCartItem.totalOf(items) + " DT");
     }
 
     @FXML
     private void cancelStripe(ActionEvent event) {
-        // Get the current window
-        Stage currentStage = (Stage) totalPriceLabel.getScene().getWindow();
-        // Close the window
-        currentStage.close();
+        close();
     }
 
     @FXML
     private void stripeCheckout(ActionEvent event) {
-        String email = tfEmail.getText();
-        String cardNumber = tfCardNumber.getText();
-        String month = tfMonth.getText();
-        String year = tfYear.getText();
-        String cvc = tftCVC.getText();
-
-        if (email == null || email.isEmpty() || !email.matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-            // Display an alert dialog for invalid email
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Invalid Email");
-            alert.setHeaderText(null);
-            alert.setContentText("Please enter a valid email address.");
-            alert.showAndWait();
+        String error = findError();
+        if (error != null) {
+            Dialogs.error(error);
             return;
         }
+        PaymentGateway.Card card = new PaymentGateway.Card(tfCardNumber.getText().replace(" ", ""),
+                Integer.parseInt(tfMonth.getText()), Integer.parseInt(tfYear.getText()), tftCVC.getText());
+        User user = SessionManager.getCurrentUser();
+        String email = tfEmail.getText().trim();
 
-        if (cardNumber == null || cardNumber.isEmpty() || !cardNumber.matches("^\\d{16}$")) {
-            // Display an alert dialog for invalid card number
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Invalid Card Number");
-            alert.setHeaderText(null);
-            alert.setContentText("Please enter a valid 16-digit card number.");
-            alert.showAndWait();
-            return;
-        }
-
-        if (month == null || month.isEmpty() || !month.matches("^(0[1-9]|1[0-2])$")) {
-            // Display an alert dialog for invalid month
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Invalid Month");
-            alert.setHeaderText(null);
-            alert.setContentText("Please enter a valid month (MM).");
-            alert.showAndWait();
-            return;
-        }
-
-        if (year == null || year.isEmpty() || !year.matches("^\\d{4}$")) {
-            // Display an alert dialog for invalid year
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Invalid Year");
-            alert.setHeaderText(null);
-            alert.setContentText("Please enter a valid year (YYYY).");
-            alert.showAndWait();
-            return;
-        }
-
-        if (cvc == null || cvc.isEmpty() || !cvc.matches("^\\d{3}$")) {
-            // Display an alert dialog for invalid cvc
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Invalid CVC");
-            alert.setHeaderText(null);
-            alert.setContentText("Please enter a valid 3-digit CVC code.");
-            alert.showAndWait();
-            return;
-        }
-
-        // Parse inputs
-        int expMonth = Integer.parseInt(month);
-        int expYear = Integer.parseInt(year);
-        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-        int currentMonth = Calendar.getInstance().get(Calendar.MONTH) + 1;
-
-        // Validate expiration date
-        if (expYear < currentYear || (expYear == currentYear && expMonth < currentMonth)) {
-            // Display an alert dialog for expired card
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Expired Card");
-            alert.setHeaderText(null);
-            alert.setContentText("Your card has already expired.");
-            alert.showAndWait();
-            return;
-        }
-        try {
-            Map<String, Object> tokenParams = new HashMap<String, Object>();
-
-            Map<String, Object> cardParams = new HashMap<>();
-            cardParams.put("number", tfCardNumber.getText());
-            cardParams.put("exp_month", tfMonth.getText());
-            cardParams.put("exp_year", tfYear.getText());
-            cardParams.put("cvc", tftCVC.getText());
-
-            tokenParams.put("card", cardParams);
-            Token token = Token.create(tokenParams);
-
-            Map<String, Object> params2 = new HashMap<>();
-            params2.put("amount", (long) (totalPrice * 100));
-            params2.put("currency", "usd");
-            params2.put("source", token.getId());
-            params2.put(
-                    "description",
-                    "My First Test Charge (created for API docs at https://www.stripe.com/docs/api)"
-            );
-            try {
-                Charge charge = Charge.create(params2);
-                System.out.println(charge);
-                System.out.println("payment successful");
-                System.out.println("decrementing quantities");
-                CompletableFuture.supplyAsync(() -> {
-                    OrderService os = new OrderService();
-                    return os.decrementQuantities(items);
-                }).thenAccept(result -> {
-                    if (!result) {
-                        Platform.runLater(() -> {
-                            Alert alert = new Alert(AlertType.ERROR);
-                            alert.setTitle("Decrement Error");
-                            alert.setHeaderText(null);
-                            alert.setContentText("An error occurred while decrementing quantities");
-                            alert.showAndWait();
-                        });
+        // The payment goes through the internet: do it outside the screen thread,
+        // and block the button so that a second click cannot pay twice.
+        done.setDisable(true);
+        CompletableFuture.supplyAsync(() -> CheckoutService.create().buy(user, items, card))
+                .whenComplete((orderId, failure) -> Platform.runLater(() -> {
+                    done.setDisable(false);
+                    if (failure != null) {
+                        Dialogs.showUnexpected(failure);
                     } else {
-                        ShoppingCartItemService cartService = new ShoppingCartItemService();
-                        cartService.deleteCartItemsForUser(currentUser.getId());
-
-                        //generate pdf using the shopping cart items
-                        PdfGeneratorH pdfGenerator = new PdfGeneratorH();
-                        File pdfFile = pdfGenerator.generateInvoicePdf(items);
-
-                        //send the email
-                        MailSenderH mailer = new MailSenderH();
-                        mailer.sendEmailH(email, pdfFile);
-
-                        try {
-                            Platform.runLater(() -> {
-                                Stage currentStage = (Stage) totalPriceLabel.getScene().getWindow();
-                                currentStage.close();
-                            });
-                        } catch (Exception e) {
-                            System.out.println(e.getMessage());
-                        }
-                        Platform.runLater(() -> {
-
-                            try {
-                                FXMLLoader loader = new FXMLLoader(getClass().getResource("Home.fxml"));
-                                Parent root = loader.load();
-                                Scene scene = new Scene(root);
-                                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                                stage.setScene(scene);
-                                stage.show();
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
-                        });
-
+                        orderDone(orderId, email);
                     }
-                });
-            } catch (StripeException ex) {
-                // Display an alert dialog with the error message
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Payment Error");
-                alert.setHeaderText(null);
-                alert.setContentText("An error occurred during the payment: " + ex.getMessage());
-                alert.showAndWait();
-            }
+                }));
+    }
 
-        } catch (StripeException ex) {
-            System.out.println("error in payment: " + ex.getMessage());
-            ex.printStackTrace();
-            // Display an alert dialog with the error message
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Payment Error");
-            alert.setHeaderText(null);
-            alert.setContentText("An error occurred during the payment: " + ex.getMessage());
-            alert.showAndWait();
+    private void orderDone(int orderId, String email) {
+        sendInvoice(orderId, email);
+        afterOrder.run();
+        close();
+        Dialogs.info("Merci ! Votre commande n° " + orderId + " est confirmée.");
+    }
 
+    private void sendInvoice(int orderId, String email) {
+        try {
+            File invoice = File.createTempFile("facture-" + orderId + "-", ".pdf");
+            invoice.deleteOnExit();
+            List<List<String>> rows = items.stream()
+                    .map(item -> List.of(item.getProduct().getName(), String.valueOf(item.getQuantity()),
+                            item.getTotal().toPlainString()))
+                    .collect(Collectors.toList());
+            PdfReport.write(invoice, "Commande n° " + orderId, "Merci de nous faire confiance !",
+                    List.of("Nom du produit", "Quantité", "Prix"), rows,
+                    "Prix total : " + ShoppingCartItem.totalOf(items) + " DT");
+            Mailer.sendInBackground(email, "Commande confirmée",
+                    "Bonjour, votre commande est confirmée. Vous trouvez la facture dans le fichier joint.", invoice);
+        } catch (IOException ex) {
+            // The order is paid. A missing invoice must not look like a failed order.
+            LOG.log(Level.WARNING, "Invoice not written for order " + orderId, ex);
         }
     }
 
-    public void setTotalPriceLabel(Double totalPrice) {
-        totalPriceLabel.setText(String.format("%.2f", totalPrice) + "tnd");
+    private String findError() {
+        if (!Validation.isEmail(tfEmail.getText().trim())) {
+            return "L'adresse email est invalide.";
+        }
+        if (!tfCardNumber.getText().replace(" ", "").matches("\\d{16}")) {
+            return "Le numéro de carte doit contenir 16 chiffres.";
+        }
+        if (!tfMonth.getText().matches("0[1-9]|1[0-2]") || !tfYear.getText().matches("\\d{4}")) {
+            return "La date de la carte doit être au format MM et AAAA.";
+        }
+        YearMonth expiry = YearMonth.of(Integer.parseInt(tfYear.getText()), Integer.parseInt(tfMonth.getText()));
+        if (expiry.isBefore(YearMonth.now())) {
+            return "Votre carte est expirée.";
+        }
+        if (!tftCVC.getText().matches("\\d{3}")) {
+            return "Le code CVC doit contenir 3 chiffres.";
+        }
+        return null;
     }
 
-    public void setTotalPrice(Double totalPrice) {
-        this.totalPrice = totalPrice;
+    private void close() {
+        ((Stage) totalPriceLabel.getScene().getWindow()).close();
     }
-
-    public void setItems(List<ShoppingCartItem> items) {
-        this.items = items;
-    }
-
 }

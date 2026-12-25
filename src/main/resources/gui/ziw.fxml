@@ -51,15 +51,5 @@
             <fx:include source="UserNavbar.fxml" />
          </top>
       </BorderPane>
-      <ImageView fitHeight="41.0" fitWidth="42.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../src/Icon-like-button-transparent-PNG.png" />
-         </image>
-      </ImageView>
-      <ImageView fitHeight="37.0" fitWidth="40.0" layoutX="162.0" layoutY="12.0" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../LetsBarter-main/projetVersion1/src/tn/edu/esprit/gui/1546_1.png" />
-         </image>
-      </ImageView>
    </children>
 </AnchorPane>

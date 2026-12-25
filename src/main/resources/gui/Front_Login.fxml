@@ -12,9 +12,9 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.control.PasswordField?>
 
-<AnchorPane id="AnchorPane" minHeight="600.0" minWidth="900.0" prefHeight="400.0" prefWidth="700.0" styleClass="mainFxmlClass" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.worshop.controllers.Front_LoginController">
+<AnchorPane id="AnchorPane" minHeight="600.0" minWidth="900.0" prefHeight="400.0" prefWidth="700.0" styleClass="mainFxmlClass" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.Front_LoginController">
     <stylesheets>
-        <URL value="@/edu/worshop/controllers/front_login.css" />
+        <URL value="@/gui/front_login.css" />
     </stylesheets>
    <children>
       <AnchorPane fx:id="fb" layoutX="440.0" prefHeight="600.0" prefWidth="459.0">
@@ -37,7 +37,7 @@
          <children>
             <ImageView fitHeight="219.0" fitWidth="188.0" layoutX="122.0" layoutY="165.0" pickOnBounds="true" preserveRatio="true">
                <image>
-                  <Image url="@../image/logo.png" />
+                  <Image url="@/images/logo-wide.png" />
                </image>
             </ImageView>
          </children>

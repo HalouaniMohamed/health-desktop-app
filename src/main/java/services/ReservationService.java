@@ -1,203 +1,100 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package services;
 
 import entities.Evenements;
 import entities.Reservation;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import tools.MyConnection;
+import java.util.List;
+import tools.BusinessException;
+import tools.Database;
+import tools.Sql;
 
 /**
+ * Books places for events.
+ * <p>
+ * A reservation changes two tables: the reservation, and the free places of the
+ * event. Both changes are in one transaction. The request that takes the places
+ * also checks that they are free, so two people cannot take the last one.
  *
  * @author ASUS
  */
+public class ReservationService {
 
-    public class ReservationService implements EventInterface<Reservation>{
-    Connection cnx;
-    String sql="";
+    private static final String SELECT
+            = "SELECT * FROM reservation r JOIN evenements ON r.evenements_id = evenements.id";
 
-    public ReservationService() {
-        cnx=MyConnection.getInstance().getCnx();
-    }
-//Ajout d'une réservation : 
-    public void ajouter(Reservation r ) {
-        sql = "insert into reservation(nombre_de_place_areserver,email , evenements_id) values (?,?,?)";
-        try {
-            PreparedStatement ste = cnx.prepareStatement(sql);
-            System.out.println(r.getE().getId());
-           
-            System.out.println(r.getEmail());
-        
-            
-            ste.setInt(1, r.getNombre_de_place_areserver());
-            ste.setString(2, r.getEmail());
-            ste.setInt(3, r.getE().getId());
-            ste.executeUpdate();
-            
-            System.out.println("reservation ajoutée !!");
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
+    public Reservation reserver(Evenements event, String email, int places) {
+        if (places < 1) {
+            throw new BusinessException("Choisissez au moins une place.");
         }
+        return Database.inTransaction(connection -> {
+            takePlaces(connection, event.getId(), places);
+            Reservation reservation = new Reservation(places, email, event);
+            reservation.setId(Sql.insert(connection,
+                    "INSERT INTO reservation (nombre_de_place_areserver, email, evenements_id) VALUES (?, ?, ?)",
+                    places, email, event.getId()));
+            return reservation;
+        });
     }
-    
-    
-  //Affichage d'une réservation :   
- public Evenements getEvent(int id){
- String req = "Select evenements_id from reservation where id = ?";
- try{
-   PreparedStatement ps = cnx.prepareStatement(req);
-   ps.setInt(1, id);
-    	    ResultSet rs = ps.executeQuery();
-            
-            if (rs.next()) {
- Evenements e = new EvenementsService().getOneById(rs.getInt("evenements_id"));
-                return e;
-            }
- }catch(SQLException e){
- 
- 
- 
- 
- }
- 
- return null;
- 
- 
- }
- public Reservation getOneById(int id){
- String req = "Select * from reservation where id = ?";
- try{
-   PreparedStatement ps = cnx.prepareStatement(req);
-   ps.setInt(1, id);
-    	    ResultSet rs = ps.executeQuery();
-            
-            if (rs.next()) {
-  Reservation reservation = new Reservation(
-    	            rs.getInt("id"),
-    	            rs.getInt("nombre_de_place_areserver"),
-    	            rs.getString("email"),
-    	            rs.getString("evenements_id")
-    	        );
-  return reservation;
-            }
-             
- }catch(SQLException e){
- 
- 
- 
- 
- }
- 
- return null;
- 
- 
- }
-  @Override
-public ObservableList<Reservation> afficher() {
-    	ObservableList<Reservation> reservations =  FXCollections.observableArrayList();
-    	String req = "SELECT r.*, e.nom_evenement AS nom FROM reservation r JOIN evenements e ON r.evenements_id = e.id";
-    	try {
-    	    PreparedStatement ps = cnx.prepareStatement(req);
-    	    ResultSet rs = ps.executeQuery();
-    	    while (rs.next()) {
-    	        Evenements e = new Evenements(
-    	            rs.getInt("id"),
-    	            rs.getInt("nombre_de_place_areserver"),
-    	            rs.getString("e.nom")
-    	       
-    	        );
 
-    	        Reservation reservation = new Reservation(
-    	            rs.getInt("id"),
-    	            rs.getInt("nombre_de_place_areserver"),
-    	            rs.getString("email"),
-    	            rs.getString("nom")
-    	        );
-    	     
-    	        reservation.setE(e);                            
-
-            reservations.add(reservation);
+    public void changePlaces(Reservation reservation, int newPlaces) {
+        if (newPlaces < 1) {
+            throw new BusinessException("Choisissez au moins une place.");
         }
-    } catch (SQLException ex) {
-        System.out.println(ex.getMessage());
+        Database.inTransaction(connection -> {
+            giveBackPlaces(connection, reservation.getId());
+            takePlaces(connection, reservation.getE().getId(), newPlaces);
+            return Sql.update(connection, "UPDATE reservation SET nombre_de_place_areserver = ? WHERE id = ?",
+                    newPlaces, reservation.getId());
+        });
     }
-    return reservations;
-}
 
-//Suppression d'une réservation : 
- public void supprimer(int id) {
-    sql = "DELETE FROM reservation WHERE id = " + id;
-    try {
-        Statement ste = cnx.createStatement();
-         ste.executeUpdate(sql);
-            System.out.println("Reservation supprimé");
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
-        }
-       
-}
- // Mise à jour d'une réservation :
-    public void modifier(Reservation r) {
-        sql = "update reservation set nombre_de_place_areserver=?, email=? where id=?";
-        try {
-            PreparedStatement ste = cnx.prepareStatement(sql);
-            ste.setInt(1, r.getNombre_de_place_areserver());
-            ste.setString(2, r.getEmail());
-            ste.setInt(3, r.getId());
-            ste.executeUpdate();
-            System.out.println("Reservation modifiée");
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
+    public void annuler(Reservation reservation) {
+        Database.inTransaction(connection -> {
+            giveBackPlaces(connection, reservation.getId());
+            return Sql.update(connection, "DELETE FROM reservation WHERE id = ?", reservation.getId());
+        });
+    }
+
+    public List<Reservation> afficher() {
+        return Sql.query(SELECT + " ORDER BY r.id", ReservationService::toReservation);
+    }
+
+    public List<Reservation> afficherParEmail(String email) {
+        return Sql.query(SELECT + " WHERE r.email = ? ORDER BY r.id", ReservationService::toReservation, email);
+    }
+
+    public List<Reservation> afficherParEvenement(int eventId) {
+        return Sql.query(SELECT + " WHERE evenements.id = ? ORDER BY r.id", ReservationService::toReservation, eventId);
+    }
+
+    private static void takePlaces(Connection connection, int eventId, int places) throws SQLException {
+        int changed = Sql.update(connection,
+                "UPDATE evenements SET nbr_de_places = nbr_de_places - ? WHERE id = ? AND nbr_de_places >= ?",
+                places, eventId, places);
+        if (changed == 0) {
+            throw new BusinessException("Il n'y a plus assez de places pour cet événement.");
         }
     }
 
-    
-     public ObservableList<Reservation> afficherParEmail(String email) {
-    	ObservableList<Reservation> reservations =  FXCollections.observableArrayList();
-        System.out.println(email);
-        String req = "SELECT r.*, e.nom_evenement AS nom FROM reservation r JOIN evenements e ON r.evenements_id = e.id WHERE r.email = ?";
-        try {
-        	PreparedStatement ps = cnx.prepareStatement(req);
-        	ps.setString(1, email); // Set the value of the parameter
-        	ResultSet rs = ps.executeQuery();
-      	    while (rs.next()) {
-      	        Evenements e = new Evenements(
-      	            rs.getInt("id"),
-      	            rs.getInt("nombre_de_place_areserver"),
-      	            rs.getString("nom")
-      	       
-      	        );
-
-      	        Reservation reservation = new Reservation(
-      	            rs.getInt("id"),
-      	            rs.getInt("nombre_de_place_areserver"),
-      	            rs.getString("email"),
-      	            e
-      	        );
-      	     
-      	        reservation.setE(e);                            
-
-              reservations.add(reservation);
-      	    }
-            // V�rifier s'il y a des r�servations dans la liste
-            if (reservations.size() == 0) {
-                System.out.println("Aucune reservation trouvee pour l'email " + email);
-            }
-        } catch (SQLException ex) {
-            System.out.println(ex.getMessage());
+    /**
+     * Reads the number of places in the table, not on the screen, which can be old.
+     */
+    private static void giveBackPlaces(Connection connection, int reservationId) throws SQLException {
+        int changed = Sql.update(connection,
+                "UPDATE evenements e JOIN reservation r ON r.evenements_id = e.id"
+                + " SET e.nbr_de_places = e.nbr_de_places + r.nombre_de_place_areserver WHERE r.id = ?",
+                reservationId);
+        if (changed == 0) {
+            throw new BusinessException("Cette réservation n'existe plus.");
         }
-        return reservations;
     }
 
-
-
+    private static Reservation toReservation(ResultSet row) throws SQLException {
+        Reservation reservation = new Reservation(row.getInt("nombre_de_place_areserver"),
+                row.getString("email"), EvenementsService.toEvenement(row));
+        reservation.setId(row.getInt("r.id"));
+        return reservation;
+    }
 }

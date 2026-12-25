@@ -1,89 +1,29 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package entities;
 
-import java.sql.Time;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Date;
 
 /**
+ * nbr_de_places counts the places that are still free.
  *
  * @author ASUS
  */
 public class Evenements {
-    private int id,nbr_de_places;
-    private String nom_evenement,lieu_evenement,description_evenement,type,image;
-    private Date date_evenement;
-    private Time heure;
-    private LocalDateTime created_at,updated_at;
+
+    private int id;
+    private int nbr_de_places;
+    private String nom_evenement;
+    private String lieu_evenement;
+    private String description_evenement;
+    private String type;
+    private String image;
+    private LocalDate date_evenement;
+    private LocalTime heure;
 
     public Evenements() {
-        
-}
-
-    public Evenements(int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement,
-			String type, Date date_evenement, Time heure) {
-		super();
-		this.nbr_de_places = nbr_de_places;
-		this.nom_evenement = nom_evenement;
-		this.lieu_evenement = lieu_evenement;
-		this.description_evenement = description_evenement;
-		this.type = type;
-		this.date_evenement = date_evenement;
-		this.heure = heure;
-	}
-
-	public Evenements(int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement, String type, String image, Time heure) {
-        this.nbr_de_places = nbr_de_places;
-        this.nom_evenement = nom_evenement;
-        this.lieu_evenement = lieu_evenement;
-        this.description_evenement = description_evenement;
-        this.type = type;
-        this.image = image;
-        this.heure = heure;
     }
 
-    public Evenements(int id, int nbr_de_places, String nom_evenement) {
-        this.id = id;
-        this.nbr_de_places = nbr_de_places;
-        this.nom_evenement = nom_evenement;
-    }
-    
-    
-
-    public Evenements(int id, int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement, String type, String image, Date date_evenement, Time heure, LocalDateTime created_at, LocalDateTime updated_at) {
-        this.id = id;
-        this.nbr_de_places = nbr_de_places;
-        this.nom_evenement = nom_evenement;
-        this.lieu_evenement = lieu_evenement;
-        this.description_evenement = description_evenement;
-        this.type = type;
-        this.image = image;
-        this.date_evenement = date_evenement;
-        this.heure = heure;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
-    }
-
-    public Evenements(int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement, String type, String image, Date date_evenement, Time heure, LocalDateTime created_at, LocalDateTime updated_at) {
-        this.nbr_de_places = nbr_de_places;
-        this.nom_evenement = nom_evenement;
-        this.lieu_evenement = lieu_evenement;
-        this.description_evenement = description_evenement;
-        this.type = type;
-        this.image = image;
-        this.date_evenement = date_evenement;
-        this.heure = heure;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
-    }
-
-    public Evenements( int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement, String type, String image, Date date_evenement, Time heure) {
-        
+    public Evenements(int nbr_de_places, String nom_evenement, String lieu_evenement, String description_evenement, String type, String image, LocalDate date_evenement, LocalTime heure) {
         this.nbr_de_places = nbr_de_places;
         this.nom_evenement = nom_evenement;
         this.lieu_evenement = lieu_evenement;
@@ -93,7 +33,7 @@ public class Evenements {
         this.date_evenement = date_evenement;
         this.heure = heure;
     }
- 
+
     public int getId() {
         return id;
     }
@@ -126,14 +66,6 @@ public class Evenements {
         this.lieu_evenement = lieu_evenement;
     }
 
-    public Date getDate_evenement() {
-        return date_evenement;
-    }
-
-    public void setDate_evenement(Date date_evenement) {
-        this.date_evenement = date_evenement;
-    }
-
     public String getDescription_evenement() {
         return description_evenement;
     }
@@ -158,36 +90,24 @@ public class Evenements {
         this.image = image;
     }
 
-    public Time getHeure() {
+    public LocalDate getDate_evenement() {
+        return date_evenement;
+    }
+
+    public void setDate_evenement(LocalDate date_evenement) {
+        this.date_evenement = date_evenement;
+    }
+
+    public LocalTime getHeure() {
         return heure;
     }
 
-    public void setHeure(Time heure) {
+    public void setHeure(LocalTime heure) {
         this.heure = heure;
-    }
-
-    public LocalDateTime getCreated_at() {
-        return created_at;
-    }
-
-    public void setCreated_at(LocalDateTime created_at) {
-        this.created_at = created_at;
-    }
-
-    public LocalDateTime getUpdated_at() {
-        return updated_at;
-    }
-
-    public void setUpdated_at(LocalDateTime updated_at) {
-        this.updated_at = updated_at;
     }
 
     @Override
     public String toString() {
-        return  "nom_evenement=" + nom_evenement+"nbr de place = "+nbr_de_places ;
+        return nom_evenement + " (" + date_evenement + ")";
     }
-
-    
-    
-    
 }

@@ -31,9 +31,6 @@
                   <VBox alignment="CENTER" maxHeight="274.0" maxWidth="480.0" minHeight="274.0" minWidth="480.0" prefHeight="274.0" prefWidth="480.0" VBox.vgrow="NEVER">
                      <children>
                         <ImageView fx:id="_pic" fitHeight="227.0" fitWidth="288.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../../../../../../../Pictures/303285058_6427106950639516_3062257284421731108_n.jpg" />
-                           </image>
                         </ImageView>
                      </children>
                   </VBox>
@@ -165,7 +162,8 @@
                            <font>
                               <Font name="System Bold" size="12.0" />
                            </font></Label>
-                        <Slider fx:id="_qunatite" blockIncrement="1.0" majorTickUnit="10.0" min="1.0" minorTickCount="1" showTickLabels="true" showTickMarks="true" snapToTicks="true" HBox.hgrow="ALWAYS" />
+                        <Slider fx:id="_qunatite" blockIncrement="1.0" majorTickUnit="10.0" min="1.0" showTickLabels="true" showTickMarks="true" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="_chosen" minWidth="80.0" textFill="#147b9e" />
                      </children>
                      <padding>
                         <Insets left="10.0" right="10.0" />
@@ -193,10 +191,5 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <ImageView fitHeight="135.0" fitWidth="141.0">
-         <image>
-            <Image url="@../../../../../../../Downloads/1-removebg-preview%20(2).png" />
-         </image>
-      </ImageView>
    </children>
 </AnchorPane>

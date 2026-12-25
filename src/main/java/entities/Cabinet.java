@@ -1,30 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package entities;
 
 /**
- *
  * @author Mongi
  */
 public class Cabinet {
-    private int id ;
-    private String nom,adresse ;
+
+    private int id;
+    private String nom;
+    private String adresse;
 
     public Cabinet() {
-    }
-
-    public Cabinet(int id, String nom, String adresse) {
-        this.id = id;
-        this.nom = nom;
-        this.adresse = adresse;
-    }
-
-    public Cabinet(String nom, String adresse) {
-        this.nom = nom;
-        this.adresse = adresse;
     }
 
     public int getId() {
@@ -51,6 +36,8 @@ public class Cabinet {
         this.adresse = adresse;
     }
 
-
-    
+    @Override
+    public String toString() {
+        return nom;
+    }
 }

@@ -1,66 +1,34 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package entities;
 
-import java.io.Serializable;
-import java.util.Date;
-import java.util.List;
-import javax.xml.bind.annotation.XmlTransient;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
+ * The price is a BigDecimal: a double cannot store 0.10 exactly.
  *
  * @author ALPHA
  */
-public class Product implements Serializable {
+public class Product {
 
     private Integer id;
     private String name;
     private String description;
-    private double price;
+    private BigDecimal price;
     private String image;
     private int quantity;
-    private Date createdAt;
-    private Date updatedAt;
+    private LocalDate createdAt;
+    private LocalDate updatedAt;
     private Category category;
-    private List<ShoppingCartItem> shoppingCartItemList;
 
     public Product() {
     }
 
-    public Product(Integer id) {
-        this.id = id;
-    }
-
-    public Product(Integer id, String name, double price, int quantity) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-        this.quantity = quantity;
-    }
-
-    public Product(String name, String description, double price, String image, int quantity, Date createdAt, Date updatedAt, Category category) {
+    public Product(String name, String description, BigDecimal price, String image, int quantity, Category category) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.image = image;
         this.quantity = quantity;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.category = category;
-    }
-
-    public Product(Integer id, String name, String description, double price, String image, int quantity, Date createdAt, Date updatedAt, Category category) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.image = image;
-        this.quantity = quantity;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
         this.category = category;
     }
 
@@ -88,11 +56,11 @@ public class Product implements Serializable {
         this.description = description;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -112,19 +80,19 @@ public class Product implements Serializable {
         this.quantity = quantity;
     }
 
-    public Date getCreatedAt() {
+    public LocalDate getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Date createdAt) {
+    public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
     }
 
-    public Date getUpdatedAt() {
+    public LocalDate getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(Date updatedAt) {
+    public void setUpdatedAt(LocalDate updatedAt) {
         this.updatedAt = updatedAt;
     }
 
@@ -136,38 +104,8 @@ public class Product implements Serializable {
         this.category = category;
     }
 
-    @XmlTransient
-    public List<ShoppingCartItem> getShoppingCartItemList() {
-        return shoppingCartItemList;
-    }
-
-    public void setShoppingCartItemList(List<ShoppingCartItem> shoppingCartItemList) {
-        this.shoppingCartItemList = shoppingCartItemList;
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 0;
-        hash += (id != null ? id.hashCode() : 0);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
-        if (!(object instanceof Product)) {
-            return false;
-        }
-        Product other = (Product) object;
-        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
-            return false;
-        }
-        return true;
-    }
-
     @Override
     public String toString() {
-        return "Product{" + "id=" + id + ", name=" + name + ", description=" + description + ", price=" + price + ", image=" + image + ", quantity=" + quantity + ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + ", category=" + category + '}';
+        return name;
     }
-
 }

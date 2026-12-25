@@ -1,46 +1,35 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gui;
 
 import entities.Category;
 import entities.Product;
 import java.io.File;
-import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URL;
-import java.sql.Date;
-import java.util.Calendar;
-import java.util.List;
 import java.util.ResourceBundle;
-import javafx.collections.FXCollections;
-import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.stage.FileChooser;
-import javafx.util.StringConverter;
 import services.CategoryService;
 import services.ProductService;
-import tools.ImageUploader;
+import tools.Dialogs;
+import tools.ImageStore;
+import tools.Navigation;
+import tools.Validation;
 
 /**
- * FXML Controller class
+ * Adds a product. The page "update" uses the same class: see UpdateProductController.
  *
  * @author ALPHA
  */
 public class AddProductController implements Initializable {
+
+    private final ProductService products = new ProductService();
+    private Product product = new Product();
+    private File picture;
 
     @FXML
     private TextField tfName;
@@ -52,185 +41,75 @@ public class AddProductController implements Initializable {
     private TextField tfQuantity;
     @FXML
     private ChoiceBox<Category> cbCategorie;
-    private String image;
-    private File selectedFile;
-
-    ProductService ps = new ProductService();
-    CategoryService cs = new CategoryService();
     @FXML
     private Label imageLabel;
 
-    /**
-     * Initializes the controller class.
-     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        imageLabel.setText("no image");
-        List<Category> categories = cs.getAllCategories();
-        cbCategorie.setItems(FXCollections.observableArrayList(categories));
-        cbCategorie.setConverter(new StringConverter<Category>() {
-            @Override
-            public String toString(Category category) {
-                return category == null ? "" : category.getCategoryName();
-            }
-
-            @Override
-            public Category fromString(String string) {
-                return null;
-            }
-        });
+        imageLabel.setText("Pas d'image");
+        cbCategorie.getItems().setAll(new CategoryService().getAllCategories());
     }
 
-    public void setImage(String image) {
-        this.image = image;
+    void setProduct(Product product) {
+        this.product = product;
+        tfName.setText(product.getName());
+        tfDescription.setText(product.getDescription());
+        tfPrice.setText(product.getPrice().toPlainString());
+        tfQuantity.setText(String.valueOf(product.getQuantity()));
+        cbCategorie.setValue(product.getCategory());
+        if (product.getImage() != null) {
+            imageLabel.setText("Image déjà choisie");
+        }
     }
 
+    /**
+     * Saves the product: a new one has no id yet.
+     */
     @FXML
     private void addProduct(ActionEvent event) {
-        if (tfName.getText().isEmpty() || tfPrice.getText().isEmpty() || tfQuantity.getText().isEmpty()) {
-            Alert aler = new Alert(Alert.AlertType.ERROR);
-            aler.setTitle("Erreur");
-            aler.setHeaderText("Champ vide !");
-            ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-            aler.getButtonTypes().setAll(okButton);
-            aler.showAndWait();
-        } else if (tfName.getText().length() < 3) {
-            Alert aler = new Alert(Alert.AlertType.ERROR);
-            aler.setTitle("Erreur");
-            aler.setHeaderText("Nom invalide!");
-            ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-            aler.getButtonTypes().setAll(okButton);
-            aler.showAndWait();
-        } else if (!isDouble(tfPrice.getText()) || !(Double.parseDouble(tfPrice.getText()) > 0)) {
+        String name = tfName.getText() == null ? "" : tfName.getText().trim();
+        BigDecimal price = Validation.parsePrice(tfPrice.getText());
+        Integer quantity = Validation.parseInt(tfQuantity.getText(), 0);
 
-            Alert aler = new Alert(Alert.AlertType.ERROR);
-            aler.setTitle("Erreur");
-            aler.setHeaderText("Prix invalide!");
-            ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-            aler.getButtonTypes().setAll(okButton);
-            aler.showAndWait();
-        } //        check if thequantity is valid
-        else if (!isInt(tfQuantity.getText()) || !(Integer.parseInt(tfQuantity.getText()) >= 0)) {
-            Alert aler = new Alert(Alert.AlertType.ERROR);
-            aler.setTitle("Erreur");
-            aler.setHeaderText("Quantité invalide!");
-            ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-            aler.getButtonTypes().setAll(okButton);
-            aler.showAndWait();
+        if (name.length() < 3) {
+            Dialogs.error("Le nom doit contenir au moins 3 caractères.");
+        } else if (price == null) {
+            Dialogs.error("Le prix est invalide.");
+        } else if (quantity == null) {
+            Dialogs.error("La quantité est invalide.");
+        } else if (cbCategorie.getValue() == null) {
+            Dialogs.error("Choisissez une catégorie.");
+        } else if (products.nameTaken(name, product.getId())) {
+            Dialogs.error("Ce nom existe déjà.");
         } else {
-            Date date = new Date(Calendar.getInstance().getTime().getTime());
-
-            // get the values from the text fields
-            double price = Double.parseDouble(tfPrice.getText());
-            int quantity = Integer.parseInt(tfQuantity.getText());
-
-            String name = tfName.getText();
-            String description = tfDescription.getText();
-            // get the selected category from the ChoiceBox
-            Category category = cbCategorie.getValue();
-            // check if a category was selected
-            if (category == null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("No category selected!");
-                alert.showAndWait();
-                return;
-            }
-            // create a new Product object with the values
-            Product p = new Product(name, description, price, image, quantity, date, date, category);
-
-            if (selectedFile != null) {
-
-                String imageName = uploadFile(selectedFile);
-                p.setImage(imageName);
-            }
-            Task<Boolean> task = new Task<Boolean>() {
-                @Override
-                protected Boolean call() throws Exception {
-                    return ps.isUnique(p);
-                }
-            };
-
-            task.setOnSucceeded(e -> {
-                boolean isUnique = task.getValue();
-                if (!isUnique) {
-                    Alert aler = new Alert(Alert.AlertType.ERROR);
-                    aler.setHeaderText(null);
-                    aler.setTitle("Erreur");
-                    aler.setContentText("Le nom existe déjà");
-                    ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-                    aler.getButtonTypes().setAll(okButton);
-                    aler.showAndWait();
-                } else {
-                    ps.add(p);
-                    // on success show alert that displays a success message then empty the textfields
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setTitle("Success");
-                    alert.setHeaderText("Produit ajouté");
-                    ButtonType okButton = new ButtonType("ok", ButtonBar.ButtonData.OK_DONE);
-                    alert.getButtonTypes().setAll(okButton);
-                    Button okBtn = (Button) alert.getDialogPane().lookupButton(okButton);
-                    okBtn.setOnAction(evt -> {
-                        FXMLLoader loader = new FXMLLoader(getClass().getResource("AdminProductsList.fxml"));
-                        try {
-                            Parent root = loader.load();
-                            tfName.getScene().setRoot(root);
-                        } catch (IOException ex) {
-                            System.out.println(ex.getMessage());
-                        }
-                    });
-                    alert.showAndWait();
-                    tfName.setText(null);
-                    tfDescription.setText(null);
-                }
-            });
-
-            new Thread(task).start();
+            product.setName(name);
+            product.setDescription(tfDescription.getText());
+            product.setPrice(price);
+            product.setQuantity(quantity);
+            product.setCategory(cbCategorie.getValue());
+            save();
         }
+    }
 
+    private void save() {
+        if (picture != null) {
+            product.setImage(ImageStore.save(picture));
+        }
+        if (product.getId() == null) {
+            products.add(product);
+        } else {
+            products.update(product);
+        }
+        Navigation.goTo(tfName, "AdminProductsList.fxml");
+        Dialogs.info("Produit enregistré.");
     }
 
     @FXML
     private void handleUploadImage(ActionEvent event) {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Image");
-        selectedFile = fileChooser.showOpenDialog(null);
-        if (selectedFile != null) {
-            String fileName = selectedFile.getName();
-            imageLabel.setText(fileName);
+        File chosen = PictureDialog.choose(tfName);
+        if (chosen != null) {
+            picture = chosen;
+            imageLabel.setText(chosen.getName());
         }
     }
-
-    private String uploadFile(File file) {
-        String uniqueImageName = null;
-        try {
-            ImageUploader imageUploader = new ImageUploader();
-            uniqueImageName = imageUploader.uploadImage(file);
-
-        } catch (IOException ex) {
-            System.out.println("whaaaaaaaaaaaaat");
-
-        }
-        return uniqueImageName;
-
-    }
-
-    public boolean isDouble(String str) {
-        try {
-            Double.parseDouble(str);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    public static boolean isInt(String s) {
-        try {
-            Integer.parseInt(s);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
 }

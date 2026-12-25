@@ -1,98 +1,95 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package services;
 
 import entities.ShoppingCartItem;
+import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
-import tools.MyConnection;
-import tools.SessionManager;
-import tools.Statics;
+import java.util.Map;
+import tools.BusinessException;
+import tools.Database;
+import tools.Sql;
 
 /**
+ * Saves the orders and keeps the stock right.
+ * <p>
+ * An order has two steps. First {@link #reserve} takes the stock, before the
+ * payment. Then the payment decides: {@link #confirm} if it worked,
+ * {@link #cancel} if it failed.
  *
  * @author ALPHA
  */
 public class OrderService {
 
-    Connection cnx;
-    String sql = "";
-
-    public OrderService() {
-        cnx = MyConnection.getInstance().getCnx();
-
+    /**
+     * Takes the stock and saves the order, not paid yet. All or nothing: if one
+     * product is missing, the stock of the others does not change.
+     *
+     * @return the number of the order
+     */
+    public int reserve(int userId, String address, List<ShoppingCartItem> items) {
+        if (items.isEmpty()) {
+            throw new BusinessException("Votre panier est vide.");
+        }
+        return Database.inTransaction(connection -> {
+            int orderId = Sql.insert(connection,
+                    "INSERT INTO commande (user_id, addresse, created_at, is_confirmed) VALUES (?, ?, ?, FALSE)",
+                    userId, address, LocalDate.now());
+            for (ShoppingCartItem item : items) {
+                takeStock(connection, item);
+                Sql.update(connection,
+                        "INSERT INTO commande_item (commande_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)",
+                        orderId, item.getProduct().getId(), item.getQuantity(), item.getProduct().getPrice());
+            }
+            return orderId;
+        });
     }
 
-    public boolean decrementQuantities(List<ShoppingCartItem> shoppingCartItems) {
-        try {
-            PreparedStatement statement = cnx.prepareStatement("UPDATE product SET quantity = quantity - ? WHERE id = ?");
-            for (ShoppingCartItem shoppingCartItem : shoppingCartItems) {
-                int productId = shoppingCartItem.getProduct().getId();
-                int quantity = shoppingCartItem.getQuantity();
-                statement.setInt(1, quantity);
-                statement.setInt(2, productId);
-                statement.executeUpdate();
-            }
-            PreparedStatement orderStatement = cnx.prepareStatement("insert into commande(user_id,address,created_at,is_confirmed) values (?,?,?,?)");
-            orderStatement.setInt(1, Statics.currentUser.getId());
-            orderStatement.setString(2, "new address");
-            Date date = new Date(Calendar.getInstance().getTime().getTime());
+    /**
+     * The payment worked: the order is final and the cart is empty again.
+     */
+    public void confirm(int orderId) {
+        Database.inTransaction(connection -> {
+            Sql.update(connection, "UPDATE commande SET is_confirmed = TRUE WHERE id = ?", orderId);
+            return Sql.update(connection, "DELETE i FROM shopping_cart_item i"
+                    + " JOIN commande o ON o.user_id = i.user_id"
+                    + " JOIN commande_item ci ON ci.commande_id = o.id AND ci.product_id = i.product_id"
+                    + " WHERE o.id = ?", orderId);
+        });
+    }
 
-            orderStatement.setDate(3, date);
-            orderStatement.setBoolean(4, false);
-            return true;
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            return false;
+    /**
+     * The payment failed: the products go back to the stock, the cart stays.
+     */
+    public void cancel(int orderId) {
+        Database.inTransaction(connection -> {
+            Sql.update(connection, "UPDATE product p JOIN commande_item ci ON ci.product_id = p.id"
+                    + " JOIN commande o ON o.id = ci.commande_id"
+                    + " SET p.quantity = p.quantity + ci.quantity WHERE o.id = ? AND NOT o.is_confirmed", orderId);
+            return Sql.update(connection, "DELETE FROM commande WHERE id = ? AND NOT is_confirmed", orderId);
+        });
+    }
+
+    /**
+     * The money of the paid orders, day by day.
+     */
+    public Map<LocalDate, BigDecimal> salesByDay() {
+        Map<LocalDate, BigDecimal> sales = new LinkedHashMap<>();
+        Sql.query("SELECT o.created_at, SUM(ci.quantity * ci.unit_price) FROM commande o"
+                + " JOIN commande_item ci ON ci.commande_id = o.id WHERE o.is_confirmed"
+                + " GROUP BY o.created_at ORDER BY o.created_at",
+                row -> sales.put(row.getObject(1, LocalDate.class), row.getBigDecimal(2)));
+        return sales;
+    }
+
+    private static void takeStock(Connection connection, ShoppingCartItem item) throws SQLException {
+        int changed = Sql.update(connection,
+                "UPDATE product SET quantity = quantity - ? WHERE id = ? AND quantity >= ?",
+                item.getQuantity(), item.getProduct().getId(), item.getQuantity());
+        if (changed == 0) {
+            throw new BusinessException("Il n'y a plus assez de stock pour " + item.getProduct().getName() + ".");
         }
     }
-
-    public boolean decrementQuantities2(List<ShoppingCartItem> shoppingCartItems) {
-        int userId = SessionManager.getCurrentUser().getId();
-        try {
-            // Create a new order
-            PreparedStatement orderStatement = cnx.prepareStatement("INSERT INTO `commande`(`user_id`, `addresse`, `created_at`, `is_confirmed`) VALUES (?,?,?,?)", Statement.RETURN_GENERATED_KEYS);
-            orderStatement.setString(2, "new address");
-            orderStatement.setInt(1, userId);
-
-            Date date = new Date(Calendar.getInstance().getTime().getTime());
-            orderStatement.setDate(3, date);
-            orderStatement.setBoolean(4, false);
-
-            orderStatement.executeUpdate();
-
-            // Retrieve the ID of the new order
-            ResultSet rs = orderStatement.getGeneratedKeys();
-            int orderId = -1;
-            if (rs.next()) {
-                orderId = rs.getInt(1);
-            }
-
-            // Decrement the quantities and update the products
-            PreparedStatement productStatement = cnx.prepareStatement("UPDATE product SET quantity = quantity - ?, user_id = null, commande_id = ? WHERE id = ?");
-            for (ShoppingCartItem shoppingCartItem : shoppingCartItems) {
-                int productId = shoppingCartItem.getProduct().getId();
-                int quantity = shoppingCartItem.getQuantity();
-                productStatement.setInt(1, quantity);
-                productStatement.setInt(2, orderId);
-                productStatement.setInt(3, productId);
-                productStatement.executeUpdate();
-            }
-
-            return true;
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            return false;
-        }
-    }
-
 }

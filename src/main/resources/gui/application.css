@@ -1,5 +1,9 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair.ttf');
+}
+
 AnchorPane{
     -fx-font-family: 'Playfair Display', serif;
     -fx-font-size: 13pt;

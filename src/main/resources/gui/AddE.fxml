@@ -67,11 +67,6 @@
                               <TextField fx:id="tfHour" layoutX="413.0" layoutY="492.0" prefHeight="26.0" prefWidth="153.0" />
                               <TextField fx:id="urlTF" layoutX="420.0" layoutY="447.0" prefHeight="26.0" prefWidth="146.0" />
                               <DatePicker fx:id="tfDate" layoutX="406.0" layoutY="305.0" />
-                              <ImageView fitHeight="75.0" fitWidth="99.0" layoutX="14.0" layoutY="14.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../../../../../../Downloads/1-removebg-preview.png" />
-                                 </image>
-                              </ImageView>
                               <Button layoutX="413.0" layoutY="447.0" mnemonicParsing="false" onAction="#importer" prefHeight="26.0" prefWidth="47.0" style="-fx-background-color: #6777ef;" text="Upload image" textFill="WHITE" />
                               <Label fx:id="btnChoisir" contentDisplay="CENTER" layoutX="442.0" layoutY="448.0" prefHeight="26.0" prefWidth="146.0" textAlignment="CENTER" />
                               <Label layoutX="235.0" layoutY="446.0" prefHeight="29.0" prefWidth="133.0" text="Image : " textFill="#1c3ca4">
@@ -95,7 +90,7 @@
                <children>
                   <ImageView fitHeight="112.0" fitWidth="139.0" layoutX="-5.0" layoutY="-1.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="217.0" AnchorPane.topAnchor="0.0">
                      <image>
-                        <Image url="@../../../../../Desktop/logo-removebg-preview.png" />
+                        <Image url="@/images/logo.png" />
                      </image>
                   </ImageView>
                   <Label layoutX="162.0" prefHeight="112.0" prefWidth="204.0" text="Echkili" textFill="WHITE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="162.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">

@@ -11,7 +11,6 @@
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.paint.LinearGradient?>
 <?import javafx.scene.paint.Stop?>
-<?import javafx.scene.shape.Circle?>
 <?import javafx.scene.text.Font?>
 
 <AnchorPane id="AnchorPane" fx:id="tfimage" prefHeight="684.0" prefWidth="599.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.AjouteRVController">
@@ -71,27 +70,9 @@
             <Font name="System Bold" size="19.0" />
          </font>
       </Label>
-      <Circle fill="#26ace2" layoutX="25.0" layoutY="55.0" radius="69.0" strokeType="INSIDE" styleClass="#84dbf0">
-         <stroke>
-            <LinearGradient endX="1.0" endY="1.0">
-               <stops>
-                  <Stop>
-                     <color>
-                        <Color />
-                     </color>
-                  </Stop>
-                  <Stop offset="1.0">
-                     <color>
-                        <Color red="0.5176470875740051" green="0.8588235378265381" blue="0.9411764740943909" />
-                     </color>
-                  </Stop>
-               </stops>
-            </LinearGradient>
-         </stroke>
-      </Circle>
       <ImageView fitHeight="112.0" fitWidth="138.0" layoutX="518.0" layoutY="99.0" pickOnBounds="true" preserveRatio="true">
          <image>
-            <Image url="file:/C:/Users/ALPHA/Desktop/logo.png" />
+            <Image url="@/images/logo.png" />
          </image>
       </ImageView>
       <Button layoutX="511.0" layoutY="11.0" mnemonicParsing="false" onAction="#redirectToHome" prefHeight="37.0" prefWidth="119.0" style="-fx-background-color: #26ace2;" styleClass="shadow" stylesheets="@style.css" text="Home" textFill="WHITE">

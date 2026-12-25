@@ -1,124 +1,60 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gui;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import tools.Navigation;
 
 /**
- * FXML Controller class
- *
- * @author ALPHA
+ * @author rayen
  */
-public class SideMenuController implements Initializable {
+public class SideMenuController {
 
     @FXML
-    private TextField tfName;
-
-    /**
-     * Initializes the controller class.
-     */
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-    }
+    private VBox menu;
 
     @FXML
     private void showCategories(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("CategoriesList.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "CategoriesList.fxml");
     }
 
     @FXML
     private void addCategory(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AddCategory.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AddCategory.fxml");
     }
 
     @FXML
     private void showProducts(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AdminProductsList.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AdminProductsList.fxml");
     }
 
     @FXML
     private void addProduct(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AddProduct.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AddProduct.fxml");
     }
 
     @FXML
     private void redirectToAddE(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AddE.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AddE.fxml");
     }
 
     @FXML
     private void redirectToUsers(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("User_List.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "User_List.fxml");
     }
 
     @FXML
     private void redirectToPost(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AdminPost.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AdminPost.fxml");
     }
 
     @FXML
     private void redirectToCommentaire(ActionEvent event) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AdminCommentaire.fxml"));
-        try {
-            Parent root = loader.load();
-            tfName.getScene().setRoot(root);
-        } catch (IOException ex) {
-            System.out.println(ex.getMessage());
-        }
+        Navigation.goTo(menu, "AdminCommentaire.fxml");
     }
 
+    @FXML
+    private void redirectToStatistics(ActionEvent event) {
+        Navigation.goTo(menu, "AdminStatistics.fxml");
+    }
 }

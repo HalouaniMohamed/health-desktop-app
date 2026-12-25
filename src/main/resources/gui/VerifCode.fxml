@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" minHeight="600.0" minWidth="900.0" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.worshop.controllers.VerifCodeController">
+<AnchorPane id="AnchorPane" minHeight="600.0" minWidth="900.0" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.VerifCodeController">
    <children>
       <Button layoutX="571.0" layoutY="282.0" mnemonicParsing="false" onAction="#BtnConfirmerCode" prefHeight="34.0" prefWidth="68.0" style="-fx-background-color: #0593A2;" text="confirm" textFill="WHITE" />
       <Button layoutX="714.0" layoutY="282.0" mnemonicParsing="false" onAction="#btnAnnulerCode" prefHeight="34.0" prefWidth="68.0" style="-fx-background-color: #0593A2;" text="Cancel" textFill="WHITE" />
@@ -16,7 +16,7 @@
          <children>
             <ImageView fitHeight="219.0" fitWidth="188.0" layoutX="122.0" layoutY="165.0" pickOnBounds="true" preserveRatio="true">
                <image>
-                  <Image url="@../image/logo.png" />
+                  <Image url="@/images/logo-wide.png" />
                </image>
             </ImageView>
          </children>

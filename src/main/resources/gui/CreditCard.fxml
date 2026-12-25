@@ -20,7 +20,7 @@
             </VBox>
             <VBox layoutY="53.0" prefHeight="43.0" prefWidth="212.0">
                <children>
-                  <Label text="Card information" />
+                  <Label text="Carte bancaire" />
                   <TextField fx:id="tfCardNumber" promptText="1234 1234 1234 1234" />
                </children>
             </VBox>
@@ -29,7 +29,7 @@
                   <HBox prefHeight="36.0" prefWidth="150.0">
                      <children>
                         <TextField fx:id="tfMonth" promptText="MM" />
-                        <TextField fx:id="tfYear" promptText="YYYY" />
+                        <TextField fx:id="tfYear" promptText="AAAA" />
                      </children>
                   </HBox>
                   <TextField fx:id="tftCVC" promptText="CVC" />
@@ -37,15 +37,16 @@
             </HBox>
             <HBox layoutY="154.0" prefHeight="43.0" prefWidth="212.0" spacing="20.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#cancelStripe" prefHeight="26.0" prefWidth="160.0" text="Cancel" />
+                  <Button mnemonicParsing="false" onAction="#cancelStripe" prefHeight="26.0" prefWidth="160.0" text="Annuler" />
                   <Button fx:id="done" mnemonicParsing="false" onAction="#stripeCheckout" prefHeight="26.0" prefWidth="163.0" style="-fx-background-color: #0096FF;" text="Payer" textFill="WHITE" />
                </children>
             </HBox>
          </children>
       </AnchorPane>
+      <Label fx:id="demoLabel" layoutX="20.0" layoutY="8.0" text="Mode démonstration : aucun paiement réel" textFill="#c0392b" />
       <HBox layoutX="84.0" layoutY="34.0" spacing="10.0">
          <children>
-            <Label text="Prix Totale:">
+            <Label text="Prix total :">
                <font>
                   <Font name="System Bold" size="18.0" />
                </font>

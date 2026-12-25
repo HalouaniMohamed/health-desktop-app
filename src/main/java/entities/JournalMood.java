@@ -1,44 +1,23 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package entities;
 
 /**
+ * One line of the journal of a user: the mood that they chose.
  *
  * @author LENOVO
  */
 public class JournalMood {
-    
-    private int id,id_user,moods_id; 
-  
 
-   
-       public JournalMood(int id_user, int moods_id) {
-        
+    private int id;
+    private int id_user;
+    private Mood mood;
+
+    public JournalMood() {
+    }
+
+    public JournalMood(int id_user, Mood mood) {
         this.id_user = id_user;
-        this.moods_id = moods_id;
-
+        this.mood = mood;
     }
-
-
-    public JournalMood(int id, int id_user, int moods_id) {
-           
-        this.id = id;
-        this.id_user = id_user;
-        this.moods_id = moods_id;
-
-}
-
-  public JournalMood() {
-
-    }
-
-    public JournalMood(int aInt, int aInt0, int aInt1, boolean add) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-   
 
     public int getId() {
         return id;
@@ -56,23 +35,16 @@ public class JournalMood {
         this.id_user = id_user;
     }
 
-    public int getMoods_id() {
-        return moods_id;
+    public Mood getMood() {
+        return mood;
     }
 
-    public void setMoods_id(int moods_id) {
-        this.moods_id = moods_id;
+    public void setMood(Mood mood) {
+        this.mood = mood;
     }
 
     @Override
     public String toString() {
-        return "JournalMood{" + "id=" + id + ", id_user=" + id_user + ", moods_id=" + moods_id + '}';
+        return "N° " + id + "   |   " + mood;
     }
-
-
-    
-
-
-
-
 }

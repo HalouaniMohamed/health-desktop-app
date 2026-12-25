@@ -1,32 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package entities;
 
 /**
- *
  * @author Mongi
  */
 public class Medecin {
-    private int id,num_telephone ;
-    private String nom,prenom,adresse;
 
-    public Medecin(int id, int num_telephone, String nom, String prenom, String adresse) {
-        this.id = id;
-        this.num_telephone = num_telephone;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.adresse = adresse;
-    }
-
-    public Medecin(int num_telephone, String nom, String prenom, String adresse) {
-        this.num_telephone = num_telephone;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.adresse = adresse;
-    }
+    private int id;
+    private int num_telephone;
+    private String nom;
+    private String prenom;
+    private String adresse;
 
     public Medecin() {
     }
@@ -70,6 +53,9 @@ public class Medecin {
     public void setAdresse(String adresse) {
         this.adresse = adresse;
     }
-    
-    
+
+    @Override
+    public String toString() {
+        return "Dr " + prenom + " " + nom;
+    }
 }

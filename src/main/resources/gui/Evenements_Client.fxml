@@ -17,11 +17,6 @@
 
 <AnchorPane prefHeight="900.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.Evenements_Client_Controller">
    <children>
-      <ImageView fitHeight="143.0" fitWidth="132.0">
-         <image>
-            <Image url="@../../../../../../../Downloads/1-removebg-preview%20(2).png" />
-         </image>
-      </ImageView>
       <BorderPane prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <center>
             <AnchorPane fx:id="BODY" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #fff;" BorderPane.alignment="CENTER">
