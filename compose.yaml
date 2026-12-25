@@ -1,0 +1,27 @@
+# The database for development: "docker compose up -d".
+# The password comes from the .env file, which Git ignores (see .env.example).
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: pidevfinal1
+      MYSQL_USER: health
+      MYSQL_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env and choose a password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      # 127.0.0.1: only this computer can reach the database
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # MySQL runs these files one time, when the volume is empty
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./db/demo-data.sql:/docker-entrypoint-initdb.d/2-demo-data.sql:ro
+    healthcheck:
+      # Port 3306 opens only after the files above are loaded
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u health -p$$MYSQL_PASSWORD -e 'SELECT 1' pidevfinal1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:
