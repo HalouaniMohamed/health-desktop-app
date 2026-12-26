@@ -72,4 +72,4 @@ flowchart LR
 
 Student team project, ESPRIT (Tunisia), 2023. Authors in the Git history: Mohamed Halouani, ZouaouiMaryem, souhasghaier, MeriemBouchahoua, rayenbac and moezbouamoud.
 
-The 2026 rework (build, database, services, tests) was written with Claude, an AI assistant. The commits say so.
+The build, the database, the services and the tests were reworked in 2026.
